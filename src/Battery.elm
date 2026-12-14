@@ -61,6 +61,7 @@ type alias Info =
     { name : String
     , question : String
     , instructions : List String
+    , part : String
     }
 
 
@@ -74,6 +75,7 @@ info kind =
                 [ "You will hear two tones, one after the other. Decide whether the second tone is higher or lower in pitch than the first."
                 , "The first tone is always 500 Hz. The difference starts at 17 Hz and shrinks to 2 Hz, which is very small. When unsure, guess."
                 ]
+            , part = "Tone"
             }
 
         Loudness ->
@@ -83,6 +85,7 @@ info kind =
                 [ "You will hear two tones of the same pitch. Decide whether the second is stronger (louder) or weaker (softer) than the first."
                 , "Differences range from 4 dB down to 0.5 dB. Don't touch your volume control during this test."
                 ]
+            , part = "Tone"
             }
 
         Rhythm ->
@@ -91,7 +94,9 @@ info kind =
             , instructions =
                 [ "You will hear a rhythmic pattern of clicks, a pause, and then a second pattern. Decide whether the two patterns are the same or different."
                 , "Patterns grow from 5 to 7 clicks. When they differ, two neighboring intervals have traded places."
+                , "The first click of each pattern is accented, and the labels under the record show which pattern is playing."
                 ]
+            , part = "Pattern"
             }
 
         Time ->
@@ -101,6 +106,7 @@ info kind =
                 [ "You will hear two tones of the same pitch and loudness. Decide whether the second lasts longer or shorter than the first."
                 , "The first tone always lasts 0.8 seconds. The difference shrinks from 300 ms to 50 ms."
                 ]
+            , part = "Tone"
             }
 
         Timbre ->
@@ -110,6 +116,7 @@ info kind =
                 [ "You will hear two tones with the same pitch and loudness. Decide whether their tone quality, their color, is the same or different."
                 , "When they differ, the balance between the 3rd and 4th harmonics has shifted, by 16 dB at first and by 2 dB at the end."
                 ]
+            , part = "Tone"
             }
 
         TonalMemory ->
@@ -119,6 +126,7 @@ info kind =
                 [ "A short melody is played twice. In the second playing exactly one note is different. Identify it by its position: 1 for the first note, 2 for the second, and so on."
                 , "Melodies grow from 3 to 5 notes."
                 ]
+            , part = "Playing"
             }
 
 
@@ -359,6 +367,7 @@ click start =
 
 
 {-| Clicks starting at `start`, separated by the given intervals (in beats).
+The first click is accented so the start of each pattern stands out.
 -}
 clicks : Float -> List Float -> List Note
 clicks start intervals =
@@ -367,6 +376,7 @@ clicks start intervals =
             List.foldl (\iv ( t, notes ) -> ( t + iv * beat, click t :: notes )) ( start, [] ) intervals
     in
     List.reverse (click last :: acc)
+        |> List.indexedMap (\i note -> pick (i == 0) (withGain (baseGain * dbToGain 6) note) note)
 
 
 unequalPairs : List Float -> List Int
@@ -429,7 +439,7 @@ rhythmItem rank noteCount different =
             (\( a, b ) ->
                 let
                     secondStart =
-                        List.sum a * beat + 1.6
+                        List.sum a * beat + 2.4
                 in
                 { notes = clicks 0 a ++ clicks secondStart b
                 , choices = sameDifferent

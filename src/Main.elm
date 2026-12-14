@@ -786,6 +786,7 @@ viewTrial model t test =
                     ]
                 ]
             ]
+        , viewParts inf.part (activePart model t)
         , p [ classList [ ( "status", True ), ( "question", not (isPlaying t.stage) && t.stage /= Ready ) ], attribute "aria-live" "polite" ]
             [ text status ]
         , case item of
@@ -803,6 +804,33 @@ viewTrial model t test =
         , div [ class "trial-foot" ]
             [ button [ class "link", onClick EndSession ] [ text "End session and see results" ] ]
         ]
+
+
+{-| Which half of the item is sounding: 1 until the comparison starts, then 2.
+-}
+activePart : Model -> TrialState -> Maybe Int
+activePart model t =
+    case t.stage of
+        Playing _ ->
+            Just 1
+
+        Ready ->
+            Nothing
+
+        _ ->
+            pick (model.sounding /= Nothing) (Just 2) Nothing
+
+
+viewParts : String -> Maybe Int -> Html Msg
+viewParts label active =
+    div [ class "parts" ]
+        (List.map
+            (\n ->
+                span [ classList [ ( "part", True ), ( "on", active == Just n ) ] ]
+                    [ text (label ++ " " ++ String.fromInt n) ]
+            )
+            [ 1, 2 ]
+        )
 
 
 isPlaying : Stage -> Bool

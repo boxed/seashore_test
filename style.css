@@ -295,10 +295,30 @@ section { margin-top: 36px; }
 .record-label span { font-size: 9px; font-variant: small-caps; letter-spacing: 0.12em; text-align: center; padding: 0 8px; }
 .record-label strong { font-size: 20px; font-variant-numeric: lining-nums; }
 
+.parts {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.part {
+  font-size: 13px;
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  padding: 2px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.part.on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+
 .status {
   text-align: center;
   font-size: 22px;
-  margin: 28px 0 0;
+  margin: 14px 0 0;
   min-height: 1.6em;
   color: var(--ink-soft);
   font-style: italic;

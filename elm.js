@@ -784,11 +784,11 @@ function _Debug_crash_UNUSED(identifier, fact1, fact2, fact3, fact4)
 
 function _Debug_regionToString(region)
 {
-	if (region.ac.U === region.aq.U)
+	if (region.ad.V === region.ar.V)
 	{
-		return 'on line ' + region.ac.U;
+		return 'on line ' + region.ad.V;
 	}
-	return 'on lines ' + region.ac.U + ' through ' + region.aq.U;
+	return 'on lines ' + region.ad.V + ' through ' + region.ar.V;
 }
 
 
@@ -1861,9 +1861,9 @@ var _Platform_worker = F4(function(impl, flagDecoder, debugMetadata, args)
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.aX,
-		impl.a7,
-		impl.a5,
+		impl.aY,
+		impl.a8,
+		impl.a6,
 		function() { return function() {} }
 	);
 });
@@ -2727,9 +2727,9 @@ var _VirtualDom_mapEventTuple = F2(function(func, tuple)
 var _VirtualDom_mapEventRecord = F2(function(func, record)
 {
 	return {
-		v: func(record.v),
-		am: record.am,
-		ai: record.ai
+		w: func(record.w),
+		an: record.an,
+		aj: record.aj
 	}
 });
 
@@ -2997,11 +2997,11 @@ function _VirtualDom_makeCallback(eventNode, initialHandler)
 		// 3 = Custom
 
 		var value = result.a;
-		var message = !tag ? value : tag < 3 ? value.a : value.v;
-		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.am;
+		var message = !tag ? value : tag < 3 ? value.a : value.w;
+		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.an;
 		var currentEventNode = (
 			stopPropagation && event.stopPropagation(),
-			(tag == 2 ? value.b : tag == 3 && value.ai) && event.preventDefault(),
+			(tag == 2 ? value.b : tag == 3 && value.aj) && event.preventDefault(),
 			eventNode
 		);
 		var tagger;
@@ -3951,11 +3951,11 @@ var _Browser_element = _Debugger_element || F4(function(impl, flagDecoder, debug
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.aX,
-		impl.a7,
-		impl.a5,
+		impl.aY,
+		impl.a8,
+		impl.a6,
 		function(sendToApp, initialModel) {
-			var view = impl.a8;
+			var view = impl.a9;
 			/**/
 			var domNode = args['node'];
 			//*/
@@ -3987,12 +3987,12 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.aX,
-		impl.a7,
-		impl.a5,
+		impl.aY,
+		impl.a8,
+		impl.a6,
 		function(sendToApp, initialModel) {
-			var divertHrefToApp = impl.al && impl.al(sendToApp)
-			var view = impl.a8;
+			var divertHrefToApp = impl.am && impl.am(sendToApp)
+			var view = impl.a9;
 			var title = _VirtualDom_doc.title;
 			var bodyNode = _VirtualDom_doc.body;
 			var currNode = _VirtualDom_virtualize(bodyNode);
@@ -4000,12 +4000,12 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 			{
 				_VirtualDom_divertHrefToApp = divertHrefToApp;
 				var doc = view(model);
-				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.aQ);
+				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.aR);
 				var patches = _VirtualDom_diff(currNode, nextNode);
 				bodyNode = _VirtualDom_applyPatches(bodyNode, currNode, patches, sendToApp);
 				currNode = nextNode;
 				_VirtualDom_divertHrefToApp = 0;
-				(title !== doc.a6) && (_VirtualDom_doc.title = title = doc.a6);
+				(title !== doc.a7) && (_VirtualDom_doc.title = title = doc.a7);
 			});
 		}
 	);
@@ -4061,12 +4061,12 @@ function _Browser_makeAnimator(model, draw)
 
 function _Browser_application(impl)
 {
-	var onUrlChange = impl.a0;
-	var onUrlRequest = impl.a1;
+	var onUrlChange = impl.a1;
+	var onUrlRequest = impl.a2;
 	var key = function() { key.a(onUrlChange(_Browser_getUrl())); };
 
 	return _Browser_document({
-		al: function(sendToApp)
+		am: function(sendToApp)
 		{
 			key.a = sendToApp;
 			_Browser_window.addEventListener('popstate', key);
@@ -4082,9 +4082,9 @@ function _Browser_application(impl)
 					var next = $elm$url$Url$fromString(href).a;
 					sendToApp(onUrlRequest(
 						(next
-							&& curr.aD === next.aD
-							&& curr.au === next.au
-							&& curr.aA.a === next.aA.a
+							&& curr.aE === next.aE
+							&& curr.av === next.av
+							&& curr.aB.a === next.aB.a
 						)
 							? $elm$browser$Browser$Internal(next)
 							: $elm$browser$Browser$External(href)
@@ -4092,13 +4092,13 @@ function _Browser_application(impl)
 				}
 			});
 		},
-		aX: function(flags)
+		aY: function(flags)
 		{
-			return A3(impl.aX, flags, _Browser_getUrl(), key);
+			return A3(impl.aY, flags, _Browser_getUrl(), key);
 		},
+		a9: impl.a9,
 		a8: impl.a8,
-		a7: impl.a7,
-		a5: impl.a5
+		a6: impl.a6
 	});
 }
 
@@ -4164,17 +4164,17 @@ var _Browser_decodeEvent = F2(function(decoder, event)
 function _Browser_visibilityInfo()
 {
 	return (typeof _VirtualDom_doc.hidden !== 'undefined')
-		? { aV: 'hidden', aR: 'visibilitychange' }
+		? { aW: 'hidden', aS: 'visibilitychange' }
 		:
 	(typeof _VirtualDom_doc.mozHidden !== 'undefined')
-		? { aV: 'mozHidden', aR: 'mozvisibilitychange' }
+		? { aW: 'mozHidden', aS: 'mozvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.msHidden !== 'undefined')
-		? { aV: 'msHidden', aR: 'msvisibilitychange' }
+		? { aW: 'msHidden', aS: 'msvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.webkitHidden !== 'undefined')
-		? { aV: 'webkitHidden', aR: 'webkitvisibilitychange' }
-		: { aV: 'hidden', aR: 'visibilitychange' };
+		? { aW: 'webkitHidden', aS: 'webkitvisibilitychange' }
+		: { aW: 'hidden', aS: 'visibilitychange' };
 }
 
 
@@ -4255,12 +4255,12 @@ var _Browser_call = F2(function(functionName, id)
 function _Browser_getViewport()
 {
 	return {
-		aH: _Browser_getScene(),
-		aK: {
-			aM: _Browser_window.pageXOffset,
-			aN: _Browser_window.pageYOffset,
-			aL: _Browser_doc.documentElement.clientWidth,
-			at: _Browser_doc.documentElement.clientHeight
+		aI: _Browser_getScene(),
+		aL: {
+			aN: _Browser_window.pageXOffset,
+			aO: _Browser_window.pageYOffset,
+			aM: _Browser_doc.documentElement.clientWidth,
+			au: _Browser_doc.documentElement.clientHeight
 		}
 	};
 }
@@ -4270,8 +4270,8 @@ function _Browser_getScene()
 	var body = _Browser_doc.body;
 	var elem = _Browser_doc.documentElement;
 	return {
-		aL: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
-		at: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
+		aM: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
+		au: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
 	};
 }
 
@@ -4294,15 +4294,15 @@ function _Browser_getViewportOf(id)
 	return _Browser_withNode(id, function(node)
 	{
 		return {
-			aH: {
-				aL: node.scrollWidth,
-				at: node.scrollHeight
+			aI: {
+				aM: node.scrollWidth,
+				au: node.scrollHeight
 			},
-			aK: {
-				aM: node.scrollLeft,
-				aN: node.scrollTop,
-				aL: node.clientWidth,
-				at: node.clientHeight
+			aL: {
+				aN: node.scrollLeft,
+				aO: node.scrollTop,
+				aM: node.clientWidth,
+				au: node.clientHeight
 			}
 		};
 	});
@@ -4332,18 +4332,18 @@ function _Browser_getElement(id)
 		var x = _Browser_window.pageXOffset;
 		var y = _Browser_window.pageYOffset;
 		return {
-			aH: _Browser_getScene(),
-			aK: {
-				aM: x,
-				aN: y,
-				aL: _Browser_doc.documentElement.clientWidth,
-				at: _Browser_doc.documentElement.clientHeight
+			aI: _Browser_getScene(),
+			aL: {
+				aN: x,
+				aO: y,
+				aM: _Browser_doc.documentElement.clientWidth,
+				au: _Browser_doc.documentElement.clientHeight
 			},
-			aT: {
-				aM: x + rect.left,
-				aN: y + rect.top,
-				aL: rect.width,
-				at: rect.height
+			aU: {
+				aN: x + rect.left,
+				aO: y + rect.top,
+				aM: rect.width,
+				au: rect.height
 			}
 		};
 	});
@@ -4821,7 +4821,7 @@ var $elm$core$Array$treeFromBuilder = F2(
 	});
 var $elm$core$Array$builderToArray = F2(
 	function (reverseNodeList, builder) {
-		if (!builder.a) {
+		if (!builder.b) {
 			return A4(
 				$elm$core$Array$Array_elm_builtin,
 				$elm$core$Elm$JsArray$length(builder.e),
@@ -4829,11 +4829,11 @@ var $elm$core$Array$builderToArray = F2(
 				$elm$core$Elm$JsArray$empty,
 				builder.e);
 		} else {
-			var treeLen = builder.a * $elm$core$Array$branchFactor;
+			var treeLen = builder.b * $elm$core$Array$branchFactor;
 			var depth = $elm$core$Basics$floor(
 				A2($elm$core$Basics$logBase, $elm$core$Array$branchFactor, treeLen - 1));
 			var correctNodeList = reverseNodeList ? $elm$core$List$reverse(builder.f) : builder.f;
-			var tree = A2($elm$core$Array$treeFromBuilder, correctNodeList, builder.a);
+			var tree = A2($elm$core$Array$treeFromBuilder, correctNodeList, builder.b);
 			return A4(
 				$elm$core$Array$Array_elm_builtin,
 				$elm$core$Elm$JsArray$length(builder.e) + treeLen,
@@ -4852,7 +4852,7 @@ var $elm$core$Array$initializeHelp = F5(
 				return A2(
 					$elm$core$Array$builderToArray,
 					false,
-					{f: nodeList, a: (len / $elm$core$Array$branchFactor) | 0, e: tail});
+					{f: nodeList, b: (len / $elm$core$Array$branchFactor) | 0, e: tail});
 			} else {
 				var leaf = $elm$core$Array$Leaf(
 					A3($elm$core$Elm$JsArray$initialize, $elm$core$Array$branchFactor, fromIndex, fn));
@@ -4919,7 +4919,7 @@ var $elm$url$Url$Http = 0;
 var $elm$url$Url$Https = 1;
 var $elm$url$Url$Url = F6(
 	function (protocol, host, port_, path, query, fragment) {
-		return {as: fragment, au: host, ay: path, aA: port_, aD: protocol, aE: query};
+		return {at: fragment, av: host, az: path, aB: port_, aE: protocol, aF: query};
 	});
 var $elm$core$String$contains = _String_contains;
 var $elm$core$String$length = _String_length;
@@ -5230,7 +5230,7 @@ var $elm$core$Dict$RBEmpty_elm_builtin = {$: -2};
 var $elm$core$Dict$empty = $elm$core$Dict$RBEmpty_elm_builtin;
 var $author$project$Battery$Test = F3(
 	function (kind, practice, items) {
-		return {aY: items, a_: kind, a3: practice};
+		return {aZ: items, a$: kind, a4: practice};
 	});
 var $elm$random$Random$Generator = $elm$core$Basics$identity;
 var $elm$random$Random$andThen = F2(
@@ -5443,7 +5443,7 @@ var $author$project$Audio$dbToGain = function (db) {
 var $author$project$Audio$baseGain = $author$project$Audio$dbToGain(-20);
 var $author$project$Battery$Choice = F2(
 	function (label, keys) {
-		return {aZ: keys, a$: label};
+		return {a_: keys, a0: label};
 	});
 var $author$project$Battery$choice = $author$project$Battery$Choice;
 var $elm$core$String$fromFloat = _String_fromNumber;
@@ -5455,21 +5455,21 @@ var $author$project$Battery$pick = F3(
 var $author$project$Audio$tone = F3(
 	function (start, duration, freq) {
 		return {
-			ae: 0.015,
-			_: duration,
-			af: freq,
-			aa: $author$project$Audio$baseGain,
-			ab: _List_fromArray(
+			af: 0.015,
+			aa: duration,
+			ag: freq,
+			ab: $author$project$Audio$baseGain,
+			ac: _List_fromArray(
 				[1]),
-			aj: 0.015,
-			ac: start
+			ak: 0.015,
+			ad: start
 		};
 	});
 var $author$project$Audio$withGain = F2(
 	function (gain, note) {
 		return _Utils_update(
 			note,
-			{aa: gain});
+			{ab: gain});
 	});
 var $author$project$Battery$loudnessItem = F3(
 	function (rank, db, louder) {
@@ -5556,15 +5556,15 @@ var $author$project$Audio$normalize = function (amps) {
 };
 var $author$project$Battery$click = function (start) {
 	return {
-		ae: 0.004,
-		_: 0.09,
-		af: 600,
-		aa: $author$project$Audio$baseGain,
-		ab: $author$project$Audio$normalize(
+		af: 0.004,
+		aa: 0.09,
+		ag: 600,
+		ab: $author$project$Audio$baseGain,
+		ac: $author$project$Audio$normalize(
 			_List_fromArray(
 				[1, 0.4, 0.2])),
-		aj: 0.07,
-		ac: start
+		ak: 0.07,
+		ad: start
 	};
 };
 var $author$project$Battery$clicks = F2(
@@ -5586,11 +5586,24 @@ var $author$project$Battery$clicks = F2(
 			intervals);
 		var last = _v0.a;
 		var acc = _v0.b;
-		return $elm$core$List$reverse(
-			A2(
-				$elm$core$List$cons,
-				$author$project$Battery$click(last),
-				acc));
+		return A2(
+			$elm$core$List$indexedMap,
+			F2(
+				function (i, note) {
+					return A3(
+						$author$project$Battery$pick,
+						!i,
+						A2(
+							$author$project$Audio$withGain,
+							$author$project$Audio$baseGain * $author$project$Audio$dbToGain(6),
+							note),
+						note);
+				}),
+			$elm$core$List$reverse(
+				A2(
+					$elm$core$List$cons,
+					$author$project$Battery$click(last),
+					acc)));
 	});
 var $elm$core$List$isEmpty = function (xs) {
 	if (!xs.b) {
@@ -5734,7 +5747,7 @@ var $elm$core$Array$fromListHelp = F3(
 				return A2(
 					$elm$core$Array$builderToArray,
 					true,
-					{f: nodeList, a: nodeListSize, e: jsArray});
+					{f: nodeList, b: nodeListSize, e: jsArray});
 			} else {
 				var $temp$list = remainingItems,
 					$temp$nodeList = A2(
@@ -5890,7 +5903,7 @@ var $author$project$Battery$rhythmItem = F3(
 			function (_v0) {
 				var a = _v0.a;
 				var b = _v0.b;
-				var secondStart = ($elm$core$List$sum(a) * $author$project$Battery$beat) + 1.6;
+				var secondStart = ($elm$core$List$sum(a) * $author$project$Battery$beat) + 2.4;
 				return {
 					z: secondStart,
 					A: $author$project$Battery$sameDifferent,
@@ -5930,7 +5943,7 @@ var $author$project$Audio$withHarmonics = F2(
 	function (harmonics, note) {
 		return _Utils_update(
 			note,
-			{ab: harmonics});
+			{ac: harmonics});
 	});
 var $author$project$Battery$timbreItem = F3(
 	function (rank, diff, different) {
@@ -6193,15 +6206,15 @@ var $author$project$Battery$melodyNotes = function (start) {
 		F2(
 			function (i, degree) {
 				return {
-					ae: 0.02,
-					_: 0.45,
-					af: $author$project$Battery$degreeFreq(degree),
-					aa: $author$project$Audio$baseGain,
-					ab: $author$project$Audio$normalize(
+					af: 0.02,
+					aa: 0.45,
+					ag: $author$project$Battery$degreeFreq(degree),
+					ab: $author$project$Audio$baseGain,
+					ac: $author$project$Audio$normalize(
 						_List_fromArray(
 							[1, 0.5, 0.3, 0.15])),
-					aj: 0.08,
-					ac: start + (i * 0.6)
+					ak: 0.08,
+					ad: start + (i * 0.6)
 				};
 			}));
 };
@@ -6384,7 +6397,7 @@ var $author$project$Main$newSession = F2(
 		var _v0 = A2($elm$random$Random$step, $author$project$Battery$generateAll, seed0);
 		var catalog = _v0.a;
 		var seed = _v0.b;
-		return {T: catalog, Z: 0, d: $author$project$Main$Intro, M: $elm$core$Dict$empty, ak: seed, r: selected, p: $elm$core$Array$empty, x: $elm$core$Maybe$Nothing, N: _List_Nil};
+		return {U: catalog, _: 0, d: $author$project$Main$Intro, N: $elm$core$Dict$empty, al: seed, r: selected, p: $elm$core$Array$empty, s: $elm$core$Maybe$Nothing, O: _List_Nil};
 	});
 var $elm$core$Platform$Cmd$batch = _Platform_batch;
 var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
@@ -6465,7 +6478,7 @@ var $elm$browser$Browser$Events$MySub = F3(
 	});
 var $elm$browser$Browser$Events$State = F2(
 	function (subs, pids) {
-		return {az: pids, aI: subs};
+		return {aA: pids, aJ: subs};
 	});
 var $elm$browser$Browser$Events$init = $elm$core$Task$succeed(
 	A2($elm$browser$Browser$Events$State, _List_Nil, $elm$core$Dict$empty));
@@ -6695,7 +6708,7 @@ var $elm$core$Dict$merge = F6(
 	});
 var $elm$browser$Browser$Events$Event = F2(
 	function (key, event) {
-		return {ar: event, av: key};
+		return {as: event, aw: key};
 	});
 var $elm$core$Platform$sendToSelf = _Platform_sendToSelf;
 var $elm$browser$Browser$Events$spawn = F3(
@@ -6770,7 +6783,7 @@ var $elm$browser$Browser$Events$onEffects = F3(
 			stepLeft,
 			stepBoth,
 			stepRight,
-			state.az,
+			state.aA,
 			$elm$core$Dict$fromList(newSubs),
 			_Utils_Tuple3(_List_Nil, $elm$core$Dict$empty, _List_Nil));
 		var deadPids = _v0.a;
@@ -6798,8 +6811,8 @@ var $elm$browser$Browser$Events$onEffects = F3(
 	});
 var $elm$browser$Browser$Events$onSelfMsg = F3(
 	function (router, _v0, state) {
-		var event = _v0.ar;
-		var key = _v0.av;
+		var event = _v0.as;
+		var key = _v0.aw;
 		var toMessage = function (_v2) {
 			var subKey = _v2.a;
 			var _v3 = _v2.b;
@@ -6808,7 +6821,7 @@ var $elm$browser$Browser$Events$onSelfMsg = F3(
 			var decoder = _v3.c;
 			return _Utils_eq(subKey, key) ? A2(_Browser_decodeEvent, decoder, event) : $elm$core$Maybe$Nothing;
 		};
-		var messages = A2($elm$core$List$filterMap, toMessage, state.aI);
+		var messages = A2($elm$core$List$filterMap, toMessage, state.aJ);
 		return A2(
 			$elm$core$Task$andThen,
 			function (_v1) {
@@ -6891,7 +6904,7 @@ var $author$project$Main$chanceOf = function (items) {
 };
 var $author$project$Main$guessWindow = 12;
 var $author$project$Main$isCorrect = function (r) {
-	return _Utils_eq(r.ad, r.u.B);
+	return _Utils_eq(r.ae, r.v.B);
 };
 var $elm$core$List$takeReverse = F3(
 	function (n, list, kept) {
@@ -7031,7 +7044,7 @@ var $author$project$Main$isGuessing = function (responses) {
 				A2(
 					$elm$core$List$map,
 					function ($) {
-						return $.u;
+						return $.v;
 					},
 					recent)) + 1)) < 1);
 };
@@ -7076,14 +7089,14 @@ var $author$project$Main$responsesFor = F2(
 		return A2(
 			$elm$core$Maybe$withDefault,
 			_List_Nil,
-			A2($elm$core$Dict$get, test, model.M));
+			A2($elm$core$Dict$get, test, model.N));
 	});
 var $author$project$Main$PlayDue = function (a) {
 	return {$: 5, a: a};
 };
 var $elm$core$Process$sleep = _Process_sleep;
 var $author$project$Main$trialKey = function (t) {
-	return _Utils_Tuple3(t.l, t.a3, t.o);
+	return _Utils_Tuple3(t.l, t.a4, t.o);
 };
 var $author$project$Main$schedule = F2(
 	function (delay, trial) {
@@ -7100,7 +7113,7 @@ var $author$project$Main$trialItems = F2(
 		var _v0 = A2($elm$core$Array$get, t.l, model.p);
 		if (!_v0.$) {
 			var test = _v0.a;
-			return A3($author$project$Main$pick, t.a3, test.a3, test.aY);
+			return A3($author$project$Main$pick, t.a4, test.a4, test.aZ);
 		} else {
 			return _List_Nil;
 		}
@@ -7109,12 +7122,12 @@ var $author$project$Main$advance = F2(
 	function (t, model) {
 		var next = _Utils_update(
 			t,
-			{o: t.o + 1, b: $author$project$Main$Ready});
+			{o: t.o + 1, a: $author$project$Main$Ready});
 		var remaining = _Utils_cmp(
 			next.o,
 			$elm$core$List$length(
 				A2($author$project$Main$trialItems, model, t))) < 0;
-		var giveUp = (!t.a3) && (remaining && $author$project$Main$isGuessing(
+		var giveUp = (!t.a4) && (remaining && $author$project$Main$isGuessing(
 			A2($author$project$Main$responsesFor, t.l, model)));
 		if (remaining && (!giveUp)) {
 			return _Utils_Tuple2(
@@ -7125,7 +7138,7 @@ var $author$project$Main$advance = F2(
 					}),
 				A2($author$project$Main$schedule, 700, next));
 		} else {
-			if (t.a3) {
+			if (t.a4) {
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
@@ -7140,7 +7153,7 @@ var $author$project$Main$advance = F2(
 					_Utils_update(
 						model,
 						{
-							N: A2($elm$core$List$cons, t.l, model.N)
+							O: A2($elm$core$List$cons, t.l, model.O)
 						}),
 					model);
 				return (_Utils_cmp(
@@ -7205,7 +7218,7 @@ var $author$project$Main$choiceForKey = F2(
 									$elm$core$String$toLower(k),
 									$elm$core$String$toLower(key));
 							},
-							c.aZ);
+							c.a_);
 					},
 					A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, choices))));
 	});
@@ -7223,14 +7236,14 @@ var $author$project$Main$openAnswers = F2(
 		if (_v0.$ === 2) {
 			var t = _v0.a;
 			return _Utils_eq(
-				t.b,
+				t.a,
 				$author$project$Main$Playing(id)) ? _Utils_update(
 				model,
 				{
 					d: $author$project$Main$Trial(
 						_Utils_update(
 							t,
-							{b: $author$project$Main$Answering}))
+							{a: $author$project$Main$Answering}))
 				}) : model;
 		} else {
 			return model;
@@ -7265,25 +7278,25 @@ var $author$project$Audio$encodeNote = function (n) {
 			[
 				_Utils_Tuple2(
 				'start',
-				$elm$json$Json$Encode$float(n.ac)),
+				$elm$json$Json$Encode$float(n.ad)),
 				_Utils_Tuple2(
 				'duration',
-				$elm$json$Json$Encode$float(n._)),
-				_Utils_Tuple2(
-				'freq',
-				$elm$json$Json$Encode$float(n.af)),
-				_Utils_Tuple2(
-				'gain',
 				$elm$json$Json$Encode$float(n.aa)),
 				_Utils_Tuple2(
+				'freq',
+				$elm$json$Json$Encode$float(n.ag)),
+				_Utils_Tuple2(
+				'gain',
+				$elm$json$Json$Encode$float(n.ab)),
+				_Utils_Tuple2(
 				'harmonics',
-				A2($elm$json$Json$Encode$list, $elm$json$Json$Encode$float, n.ab)),
+				A2($elm$json$Json$Encode$list, $elm$json$Json$Encode$float, n.ac)),
 				_Utils_Tuple2(
 				'attack',
-				$elm$json$Json$Encode$float(n.ae)),
+				$elm$json$Json$Encode$float(n.af)),
 				_Utils_Tuple2(
 				'release',
-				$elm$json$Json$Encode$float(n.aj))
+				$elm$json$Json$Encode$float(n.ak))
 			]));
 };
 var $elm$json$Json$Encode$int = _Json_wrap;
@@ -7306,13 +7319,13 @@ var $author$project$Audio$encodeClip = F3(
 var $author$project$Main$playClip = _Platform_outgoingPort('playClip', $elm$core$Basics$identity);
 var $author$project$Main$play = F3(
 	function (cue, notes, model) {
-		var id = model.Z + 1;
+		var id = model._ + 1;
 		return _Utils_Tuple3(
 			_Utils_update(
 				model,
 				{
-					Z: id,
-					x: $elm$core$Maybe$Just(id)
+					_: id,
+					s: $elm$core$Maybe$Just(id)
 				}),
 			id,
 			$author$project$Main$playClip(
@@ -7699,17 +7712,17 @@ var $author$project$Main$record = F3(
 			return _Utils_update(
 				model,
 				{
-					M: A3(
+					N: A3(
 						$elm$core$Dict$update,
 						t.l,
 						function (rs) {
 							return $elm$core$Maybe$Just(
 								A2(
 									$elm$core$List$cons,
-									{ad: answer, u: item},
+									{ae: answer, v: item},
 									A2($elm$core$Maybe$withDefault, _List_Nil, rs)));
 						},
-						model.M)
+						model.N)
 				});
 		} else {
 			return model;
@@ -7721,7 +7734,7 @@ var $author$project$Audio$referenceTone = _List_fromArray(
 	]);
 var $author$project$Main$startTrial = F3(
 	function (test, practice, model) {
-		var trial = {o: 0, a3: practice, b: $author$project$Main$Ready, l: test};
+		var trial = {o: 0, a4: practice, a: $author$project$Main$Ready, l: test};
 		return _Utils_Tuple2(
 			_Utils_update(
 				model,
@@ -7755,7 +7768,7 @@ var $author$project$Main$onKey = F2(
 					$author$project$Main$StartMain(test));
 			case 2:
 				var t = _v9.a;
-				var _v10 = t.b;
+				var _v10 = t.a;
 				switch (_v10.$) {
 					case 2:
 						var _v11 = A2(
@@ -7818,15 +7831,15 @@ var $author$project$Main$update = F2(
 						model,
 						{
 							d: $author$project$Main$Briefing(0),
-							M: $elm$core$Dict$empty,
+							N: $elm$core$Dict$empty,
 							p: $elm$core$Array$fromList(
 								A2(
 									$elm$core$List$filter,
 									function (t) {
-										return A2($elm$core$List$member, t.a_, model.r);
+										return A2($elm$core$List$member, t.a$, model.r);
 									},
-									model.T)),
-							N: _List_Nil
+									model.U)),
+							O: _List_Nil
 						}),
 					$elm$core$Platform$Cmd$none);
 			case 3:
@@ -7843,7 +7856,7 @@ var $author$project$Main$update = F2(
 					var _v3 = _Utils_Tuple2(
 						_Utils_eq(
 							$author$project$Main$trialKey(t),
-							key) && _Utils_eq(t.b, $author$project$Main$Ready),
+							key) && _Utils_eq(t.a, $author$project$Main$Ready),
 						A2($author$project$Main$currentItem, model, t));
 					if (_v3.a && (!_v3.b.$)) {
 						var item = _v3.b.a;
@@ -7859,7 +7872,7 @@ var $author$project$Main$update = F2(
 										_Utils_update(
 											t,
 											{
-												b: $author$project$Main$Playing(id)
+												a: $author$project$Main$Playing(id)
 											}))
 								}),
 							cmd);
@@ -7883,13 +7896,13 @@ var $author$project$Main$update = F2(
 						_Utils_update(
 							model,
 							{
-								x: A3(
+								s: A3(
 									$author$project$Main$pick,
 									_Utils_eq(
-										model.x,
+										model.s,
 										$elm$core$Maybe$Just(id)),
 									$elm$core$Maybe$Nothing,
-									model.x)
+									model.s)
 							})),
 					$elm$core$Platform$Cmd$none);
 			case 8:
@@ -7897,13 +7910,13 @@ var $author$project$Main$update = F2(
 				var _v5 = model.d;
 				if (_v5.$ === 2) {
 					var t = _v5.a;
-					if (!_Utils_eq(t.b, $author$project$Main$Answering)) {
+					if (!_Utils_eq(t.a, $author$project$Main$Answering)) {
 						return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 					} else {
 						var silenced = _Utils_update(
 							model,
-							{x: $elm$core$Maybe$Nothing});
-						var _v6 = t.a3 ? _Utils_Tuple2(
+							{s: $elm$core$Maybe$Nothing});
+						var _v6 = t.a4 ? _Utils_Tuple2(
 							_Utils_update(
 								silenced,
 								{
@@ -7911,7 +7924,7 @@ var $author$project$Main$update = F2(
 										_Utils_update(
 											t,
 											{
-												b: $author$project$Main$Feedback(answer)
+												a: $author$project$Main$Feedback(answer)
 											}))
 								}),
 							$elm$core$Platform$Cmd$none) : A2(
@@ -7936,7 +7949,7 @@ var $author$project$Main$update = F2(
 				var _v7 = model.d;
 				if (_v7.$ === 2) {
 					var t = _v7.a;
-					var _v8 = t.b;
+					var _v8 = t.a;
 					if (_v8.$ === 3) {
 						return A2($author$project$Main$advance, t, model);
 					} else {
@@ -7956,7 +7969,7 @@ var $author$project$Main$update = F2(
 					$elm$core$Platform$Cmd$none);
 			default:
 				return _Utils_Tuple2(
-					A2($author$project$Main$newSession, model.ak, model.r),
+					A2($author$project$Main$newSession, model.al, model.r),
 					$elm$core$Platform$Cmd$none);
 		}
 	});
@@ -7985,42 +7998,48 @@ var $author$project$Battery$info = function (kind) {
 				E: _List_fromArray(
 					['You will hear two tones, one after the other. Decide whether the second tone is higher or lower in pitch than the first.', 'The first tone is always 500 Hz. The difference starts at 17 Hz and shrinks to 2 Hz, which is very small. When unsure, guess.']),
 				H: 'Pitch',
-				K: 'Was the second tone higher or lower?'
+				K: 'Tone',
+				L: 'Was the second tone higher or lower?'
 			};
 		case 1:
 			return {
 				E: _List_fromArray(
 					['You will hear two tones of the same pitch. Decide whether the second is stronger (louder) or weaker (softer) than the first.', 'Differences range from 4 dB down to 0.5 dB. Don\u0027t touch your volume control during this test.']),
 				H: 'Loudness',
-				K: 'Was the second tone stronger or weaker?'
+				K: 'Tone',
+				L: 'Was the second tone stronger or weaker?'
 			};
 		case 2:
 			return {
 				E: _List_fromArray(
-					['You will hear a rhythmic pattern of clicks, a pause, and then a second pattern. Decide whether the two patterns are the same or different.', 'Patterns grow from 5 to 7 clicks. When they differ, two neighboring intervals have traded places.']),
+					['You will hear a rhythmic pattern of clicks, a pause, and then a second pattern. Decide whether the two patterns are the same or different.', 'Patterns grow from 5 to 7 clicks. When they differ, two neighboring intervals have traded places.', 'The first click of each pattern is accented, and the labels under the record show which pattern is playing.']),
 				H: 'Rhythm',
-				K: 'Were the two rhythms the same or different?'
+				K: 'Pattern',
+				L: 'Were the two rhythms the same or different?'
 			};
 		case 3:
 			return {
 				E: _List_fromArray(
 					['You will hear two tones of the same pitch and loudness. Decide whether the second lasts longer or shorter than the first.', 'The first tone always lasts 0.8 seconds. The difference shrinks from 300 ms to 50 ms.']),
 				H: 'Time',
-				K: 'Was the second tone longer or shorter?'
+				K: 'Tone',
+				L: 'Was the second tone longer or shorter?'
 			};
 		case 4:
 			return {
 				E: _List_fromArray(
 					['You will hear two tones with the same pitch and loudness. Decide whether their tone quality, their color, is the same or different.', 'When they differ, the balance between the 3rd and 4th harmonics has shifted, by 16 dB at first and by 2 dB at the end.']),
 				H: 'Timbre',
-				K: 'Was the tone quality the same or different?'
+				K: 'Tone',
+				L: 'Was the tone quality the same or different?'
 			};
 		default:
 			return {
 				E: _List_fromArray(
 					['A short melody is played twice. In the second playing exactly one note is different. Identify it by its position: 1 for the first note, 2 for the second, and so on.', 'Melodies grow from 3 to 5 notes.']),
 				H: 'Tonal memory',
-				K: 'Which note was changed?'
+				K: 'Playing',
+				L: 'Which note was changed?'
 			};
 	}
 };
@@ -8067,9 +8086,9 @@ var $author$project$Main$keyHint = function (keys) {
 };
 var $author$project$Main$viewKeyHint = function (c) {
 	return _Utils_eq(
-		c.aZ,
+		c.a_,
 		_List_fromArray(
-			[c.a$])) ? $elm$html$Html$text('') : A2(
+			[c.a0])) ? $elm$html$Html$text('') : A2(
 		$elm$html$Html$span,
 		_List_fromArray(
 			[
@@ -8078,7 +8097,7 @@ var $author$project$Main$viewKeyHint = function (c) {
 		_List_fromArray(
 			[
 				$elm$html$Html$text(
-				$author$project$Main$keyHint(c.aZ))
+				$author$project$Main$keyHint(c.a_))
 			]));
 };
 var $author$project$Main$viewSampleChoice = function (c) {
@@ -8098,7 +8117,7 @@ var $author$project$Main$viewSampleChoice = function (c) {
 					]),
 				_List_fromArray(
 					[
-						$elm$html$Html$text(c.a$)
+						$elm$html$Html$text(c.a0)
 					])),
 				$author$project$Main$viewKeyHint(c)
 			]));
@@ -8113,8 +8132,8 @@ var $author$project$Main$viewBriefing = F3(
 				function ($) {
 					return $.A;
 				},
-				$elm$core$List$head(test.aY)));
-		var inf = $author$project$Battery$info(test.a_);
+				$elm$core$List$head(test.aZ)));
+		var inf = $author$project$Battery$info(test.a$);
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
@@ -8123,7 +8142,7 @@ var $author$project$Main$viewBriefing = F3(
 				]),
 			_List_fromArray(
 				[
-					A2($elm$core$List$member, index - 1, model.N) ? A2(
+					A2($elm$core$List$member, index - 1, model.O) ? A2(
 					$elm$html$Html$p,
 					_List_fromArray(
 						[
@@ -8201,7 +8220,7 @@ var $author$project$Main$viewBriefing = F3(
 								[
 									$elm$html$Html$text(
 									'Practice · ' + ($elm$core$String$fromInt(
-										$elm$core$List$length(test.a3)) + ' items'))
+										$elm$core$List$length(test.a4)) + ' items'))
 								])),
 							A2(
 							$elm$html$Html$button,
@@ -8237,7 +8256,7 @@ var $author$project$Audio$clipLength = A2(
 	$elm$core$List$foldl,
 	F2(
 		function (n, m) {
-			return A2($elm$core$Basics$max, m, n.ac + n._);
+			return A2($elm$core$Basics$max, m, n.ad + n.aa);
 		}),
 	0);
 var $author$project$Main$itemSeconds = function (items) {
@@ -8258,7 +8277,7 @@ var $author$project$Main$estimatedMinutes = function (tests) {
 				A2(
 					$elm$core$List$concatMap,
 					function (t) {
-						return _Utils_ap(t.a3, t.aY);
+						return _Utils_ap(t.a4, t.aZ);
 					},
 					tests)) / 60));
 };
@@ -8288,7 +8307,7 @@ var $elm$html$Html$Events$onCheck = function (tagger) {
 var $elm$html$Html$Attributes$type_ = $elm$html$Html$Attributes$stringProperty('type');
 var $author$project$Main$viewTestOption = F2(
 	function (model, test) {
-		var inf = $author$project$Battery$info(test.a_);
+		var inf = $author$project$Battery$info(test.a$);
 		return A2(
 			$elm$html$Html$label,
 			_List_fromArray(
@@ -8303,9 +8322,9 @@ var $author$project$Main$viewTestOption = F2(
 						[
 							$elm$html$Html$Attributes$type_('checkbox'),
 							$elm$html$Html$Attributes$checked(
-							A2($elm$core$List$member, test.a_, model.r)),
+							A2($elm$core$List$member, test.a$, model.r)),
 							$elm$html$Html$Events$onCheck(
-							$author$project$Main$ToggleKind(test.a_))
+							$author$project$Main$ToggleKind(test.a$))
 						]),
 					_List_Nil),
 					A2(
@@ -8326,7 +8345,7 @@ var $author$project$Main$viewTestOption = F2(
 						]),
 					_List_fromArray(
 						[
-							$elm$html$Html$text(inf.K)
+							$elm$html$Html$text(inf.L)
 						])),
 					A2(
 					$elm$html$Html$span,
@@ -8338,7 +8357,7 @@ var $author$project$Main$viewTestOption = F2(
 						[
 							$elm$html$Html$text(
 							$elm$core$String$fromInt(
-								$elm$core$List$length(test.aY)) + (' items · ' + ($elm$core$String$fromInt(
+								$elm$core$List$length(test.aZ)) + (' items · ' + ($elm$core$String$fromInt(
 								$author$project$Main$estimatedMinutes(
 									_List_fromArray(
 										[test]))) + ' min')))
@@ -8349,9 +8368,9 @@ var $author$project$Main$viewIntro = function (model) {
 	var chosen = A2(
 		$elm$core$List$filter,
 		function (t) {
-			return A2($elm$core$List$member, t.a_, model.r);
+			return A2($elm$core$List$member, t.a$, model.r);
 		},
-		model.T);
+		model.U);
 	return A2(
 		$elm$html$Html$div,
 		_List_fromArray(
@@ -8466,7 +8485,7 @@ var $author$project$Main$viewIntro = function (model) {
 						A2(
 							$elm$core$List$map,
 							$author$project$Main$viewTestOption(model),
-							model.T))
+							model.U))
 					])),
 				A2(
 				$elm$html$Html$div,
@@ -8496,7 +8515,7 @@ var $author$project$Main$viewIntro = function (model) {
 };
 var $author$project$Main$viewPracticeDone = F2(
 	function (index, test) {
-		var inf = $author$project$Battery$info(test.a_);
+		var inf = $author$project$Battery$info(test.a$);
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
@@ -8529,7 +8548,7 @@ var $author$project$Main$viewPracticeDone = F2(
 						[
 							$elm$html$Html$text(
 							'The test has ' + ($elm$core$String$fromInt(
-								$elm$core$List$length(test.aY)) + ' items. It starts easy and gets harder, and ends early if your answers become no better than guessing. You won\u0027t be told whether your answers are right until the end.'))
+								$elm$core$List$length(test.aZ)) + ' items. It starts easy and gets harder, and ends early if your answers become no better than guessing. You won\u0027t be told whether your answers are right until the end.'))
 						])),
 					A2(
 					$elm$html$Html$div,
@@ -8592,7 +8611,7 @@ var $author$project$Main$byLevel = function (responses) {
 				function (r, acc) {
 					return A3(
 						$elm$core$Dict$update,
-						r.u.G,
+						r.v.G,
 						function (entry) {
 							if (!entry.$) {
 								var _v1 = entry.a;
@@ -8611,7 +8630,7 @@ var $author$project$Main$byLevel = function (responses) {
 							} else {
 								return $elm$core$Maybe$Just(
 									_Utils_Tuple3(
-										r.u.F,
+										r.v.F,
 										A3(
 											$author$project$Main$pick,
 											$author$project$Main$isCorrect(r),
@@ -8691,7 +8710,7 @@ var $author$project$Main$viewResultCard = function (_v0) {
 	var early = _v0.a;
 	var test = _v0.b;
 	var responses = _v0.c;
-	var total = $elm$core$List$length(test.aY);
+	var total = $elm$core$List$length(test.aZ);
 	var right = $elm$core$List$length(
 		A2($elm$core$List$filter, $author$project$Main$isCorrect, responses));
 	var lastLevel = A2(
@@ -8702,26 +8721,26 @@ var $author$project$Main$viewResultCard = function (_v0) {
 			A2(
 				$elm$core$Basics$composeR,
 				function ($) {
-					return $.u;
+					return $.v;
 				},
 				function ($) {
 					return $.F;
 				}),
 			$elm$core$List$head(
 				$elm$core$List$reverse(responses))));
-	var inf = $author$project$Battery$info(test.a_);
+	var inf = $author$project$Battery$info(test.a$);
 	var answered = $elm$core$List$length(responses);
 	var skipped = A3(
 		$author$project$Main$pick,
 		early,
-		A2($elm$core$List$drop, answered, test.aY),
+		A2($elm$core$List$drop, answered, test.aZ),
 		_List_Nil);
 	var chance = $author$project$Main$chanceOf(
 		_Utils_ap(
 			A2(
 				$elm$core$List$map,
 				function ($) {
-					return $.u;
+					return $.v;
 				},
 				responses),
 			skipped));
@@ -8853,11 +8872,11 @@ var $author$project$Main$viewResults = function (model) {
 				$elm$core$Maybe$map,
 				function (rs) {
 					return _Utils_Tuple3(
-						A2($elm$core$List$member, i, model.N),
+						A2($elm$core$List$member, i, model.O),
 						test,
 						$elm$core$List$reverse(rs));
 				},
-				A2($elm$core$Dict$get, i, model.M));
+				A2($elm$core$Dict$get, i, model.N));
 		},
 		$elm$core$Array$toIndexedList(model.p));
 	return A2(
@@ -8928,6 +8947,22 @@ var $author$project$Main$viewResults = function (model) {
 			]));
 };
 var $author$project$Main$EndSession = {$: 11};
+var $author$project$Main$activePart = F2(
+	function (model, t) {
+		var _v0 = t.a;
+		switch (_v0.$) {
+			case 1:
+				return $elm$core$Maybe$Just(1);
+			case 0:
+				return $elm$core$Maybe$Nothing;
+			default:
+				return A3(
+					$author$project$Main$pick,
+					!_Utils_eq(model.s, $elm$core$Maybe$Nothing),
+					$elm$core$Maybe$Just(2),
+					$elm$core$Maybe$Nothing);
+		}
+	});
 var $elm$virtual_dom$VirtualDom$attribute = F2(
 	function (key, value) {
 		return A2(
@@ -8956,7 +8991,7 @@ var $author$project$Main$isPlaying = function (stage) {
 var $author$project$Main$viewChoices = F2(
 	function (t, item) {
 		var feedbackFor = function () {
-			var _v0 = t.b;
+			var _v0 = t.a;
 			if (_v0.$ === 3) {
 				var a = _v0.a;
 				return $elm$core$Maybe$Just(a);
@@ -8999,7 +9034,7 @@ var $author$project$Main$viewChoices = F2(
 											(!_Utils_eq(feedbackFor, $elm$core$Maybe$Nothing)) && _Utils_eq(item.B, i))
 										])),
 									$elm$html$Html$Attributes$disabled(
-									!_Utils_eq(t.b, $author$project$Main$Answering)),
+									!_Utils_eq(t.a, $author$project$Main$Answering)),
 									$elm$html$Html$Events$onClick(
 									$author$project$Main$Answer(i))
 								]),
@@ -9013,7 +9048,7 @@ var $author$project$Main$viewChoices = F2(
 										]),
 									_List_fromArray(
 										[
-											$elm$html$Html$text(c.a$)
+											$elm$html$Html$text(c.a0)
 										])),
 									$author$project$Main$viewKeyHint(c)
 								]));
@@ -9068,26 +9103,61 @@ var $author$project$Main$viewFeedback = F2(
 						]))
 				]));
 	});
+var $author$project$Main$viewParts = F2(
+	function (label, active) {
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('parts')
+				]),
+			A2(
+				$elm$core$List$map,
+				function (n) {
+					return A2(
+						$elm$html$Html$span,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$classList(
+								_List_fromArray(
+									[
+										_Utils_Tuple2('part', true),
+										_Utils_Tuple2(
+										'on',
+										_Utils_eq(
+											active,
+											$elm$core$Maybe$Just(n)))
+									]))
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(
+								label + (' ' + $elm$core$String$fromInt(n)))
+							]));
+				},
+				_List_fromArray(
+					[1, 2])));
+	});
 var $author$project$Main$viewTrial = F3(
 	function (model, t, test) {
-		var items = A3($author$project$Main$pick, t.a3, test.a3, test.aY);
+		var items = A3($author$project$Main$pick, t.a4, test.a4, test.aZ);
 		var total = $elm$core$List$length(items);
 		var item = A2($author$project$Main$currentItem, model, t);
-		var inf = $author$project$Battery$info(test.a_);
+		var inf = $author$project$Battery$info(test.a$);
 		var status = function () {
-			var _v2 = t.b;
+			var _v2 = t.a;
 			switch (_v2.$) {
 				case 0:
 					return 'Get ready…';
 				case 1:
 					return 'Listen';
 				case 2:
-					return inf.K;
+					return inf.L;
 				default:
-					return inf.K;
+					return inf.L;
 			}
 		}();
-		var counter = A3($author$project$Main$pick, t.a3, 'Practice ', 'Item ') + ($elm$core$String$fromInt(t.o + 1) + (' of ' + $elm$core$String$fromInt(total)));
+		var counter = A3($author$project$Main$pick, t.a4, 'Practice ', 'Item ') + ($elm$core$String$fromInt(t.o + 1) + (' of ' + $elm$core$String$fromInt(total)));
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
@@ -9122,7 +9192,7 @@ var $author$project$Main$viewTrial = F3(
 									_List_fromArray(
 										[
 											_Utils_Tuple2('counter', true),
-											_Utils_Tuple2('practice', t.a3)
+											_Utils_Tuple2('practice', t.a4)
 										]))
 								]),
 							_List_fromArray(
@@ -9148,10 +9218,10 @@ var $author$project$Main$viewTrial = F3(
 											_Utils_Tuple2('record', true),
 											_Utils_Tuple2(
 											'spinning',
-											(!_Utils_eq(model.x, $elm$core$Maybe$Nothing)) && (!_Utils_eq(t.b, $author$project$Main$Ready))),
+											(!_Utils_eq(model.s, $elm$core$Maybe$Nothing)) && (!_Utils_eq(t.a, $author$project$Main$Ready))),
 											_Utils_Tuple2(
 											'waiting',
-											_Utils_eq(t.b, $author$project$Main$Ready))
+											_Utils_eq(t.a, $author$project$Main$Ready))
 										]))
 								]),
 							_List_fromArray(
@@ -9183,6 +9253,10 @@ var $author$project$Main$viewTrial = F3(
 								]))
 						])),
 					A2(
+					$author$project$Main$viewParts,
+					inf.K,
+					A2($author$project$Main$activePart, model, t)),
+					A2(
 					$elm$html$Html$p,
 					_List_fromArray(
 						[
@@ -9192,7 +9266,7 @@ var $author$project$Main$viewTrial = F3(
 									_Utils_Tuple2('status', true),
 									_Utils_Tuple2(
 									'question',
-									(!$author$project$Main$isPlaying(t.b)) && (!_Utils_eq(t.b, $author$project$Main$Ready)))
+									(!$author$project$Main$isPlaying(t.a)) && (!_Utils_eq(t.a, $author$project$Main$Ready)))
 								])),
 							A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')
 						]),
@@ -9209,7 +9283,7 @@ var $author$project$Main$viewTrial = F3(
 					}
 				}(),
 					function () {
-					var _v1 = _Utils_Tuple2(t.b, item);
+					var _v1 = _Utils_Tuple2(t.a, item);
 					if ((_v1.a.$ === 3) && (!_v1.b.$)) {
 						var answer = _v1.a.a;
 						var it = _v1.b.a;
@@ -9252,17 +9326,17 @@ var $author$project$Main$viewSessionProgress = F4(
 			current + 1,
 			$elm$core$Array$toList(model.p));
 		var secondsLeft = $author$project$Main$itemSeconds(
-			A2($elm$core$List$drop, done, currentTest.aY)) + $author$project$Main$itemSeconds(
+			A2($elm$core$List$drop, done, currentTest.aZ)) + $author$project$Main$itemSeconds(
 			A2(
 				$elm$core$List$concatMap,
 				function (t) {
-					return _Utils_ap(t.a3, t.aY);
+					return _Utils_ap(t.a4, t.aZ);
 				},
 				later));
 		var fraction = done / A2(
 			$elm$core$Basics$max,
 			1,
-			$elm$core$List$length(currentTest.aY));
+			$elm$core$List$length(currentTest.aZ));
 		var segment = F2(
 			function (i, test) {
 				var fill = (_Utils_cmp(i, current) < 0) ? 1 : (_Utils_eq(i, current) ? fraction : 0);
@@ -9313,7 +9387,7 @@ var $author$project$Main$viewSessionProgress = F4(
 							_List_fromArray(
 								[
 									$elm$html$Html$text(
-									$author$project$Battery$info(test.a_).H)
+									$author$project$Battery$info(test.a$).H)
 								]))
 						]));
 			});
@@ -9410,7 +9484,7 @@ var $author$project$Main$viewPhase = function (model) {
 				$author$project$Main$withTest,
 				model,
 				t.l,
-				A3($author$project$Main$pick, t.a3, 0, t.o),
+				A3($author$project$Main$pick, t.a4, 0, t.o),
 				A2($author$project$Main$viewTrial, model, t));
 		default:
 			return $author$project$Main$viewResults(model);
@@ -9474,5 +9548,5 @@ var $author$project$Main$view = function (model) {
 			]));
 };
 var $author$project$Main$main = $elm$browser$Browser$element(
-	{aX: $author$project$Main$init, a5: $author$project$Main$subscriptions, a7: $author$project$Main$update, a8: $author$project$Main$view});
+	{aY: $author$project$Main$init, a6: $author$project$Main$subscriptions, a8: $author$project$Main$update, a9: $author$project$Main$view});
 _Platform_export({'Main':{'init':$author$project$Main$main($elm$json$Json$Decode$int)(0)}});}(this));
