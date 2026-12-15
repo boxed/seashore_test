@@ -55,7 +55,7 @@ withHarmonics harmonics note =
 
 baseGain : Float
 baseGain =
-    dbToGain (-20)
+    dbToGain -20
 
 
 dbToGain : Float -> Float
@@ -90,13 +90,15 @@ referenceTone =
 
 
 {-| `cue` is the time in the clip at which JavaScript reports back that
-answers may be given.
+answers may be given; `parts` are the times at which it reports that the
+next part of the clip has started.
 -}
-encodeClip : Int -> Float -> List Note -> E.Value
-encodeClip id cue notes =
+encodeClip : Int -> Float -> List Float -> List Note -> E.Value
+encodeClip id cue parts notes =
     E.object
         [ ( "id", E.int id )
         , ( "cue", E.float cue )
+        , ( "parts", E.list E.float parts )
         , ( "notes", E.list encodeNote notes )
         ]
 

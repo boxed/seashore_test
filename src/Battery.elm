@@ -2,21 +2,41 @@ module Battery exposing
     ( Choice
     , Info
     , Item
+    , Mode(..)
     , Test
     , TestKind(..)
+    , adaptiveItem
     , allKinds
     , generateAll
     , info
+    , ladder
+    , levelDetail
+    , reference
+    , showLevel
+    , typicalSeconds
     )
 
-{-| The six Seashore measures, modeled on the 1939 revision
-(Seashore, Lewis & Saetveit). Items are synthesized rather than taken from
-the original recordings, so the parameters below are approximations.
+{-| The six Seashore measures, in two forms.
+
+`Classic` is modeled on the 1939 revision (Seashore, Lewis & Saetveit): a
+fixed list of items per test, scored as the number right. Items are
+synthesized rather than taken from the original recordings, so the parameters
+below are approximations.
+
+`Threshold` measures the same capacities with an adaptive staircase, and
+reports the smallest difference the listener can reliably hear.
+
 -}
 
 import Array
 import Audio exposing (Note, baseGain, dbToGain, normalize, tone, withGain, withHarmonics)
 import Random exposing (Generator)
+import Staircase exposing (Scale(..))
+
+
+type Mode
+    = Classic
+    | Threshold
 
 
 type TestKind
@@ -47,6 +67,9 @@ type alias Item =
     , levelRank : Int
     , explanation : String
     , answerFrom : Float
+
+    -- When each part of the item (first tone, second tone, ...) starts.
+    , parts : List Float
     }
 
 
@@ -65,8 +88,18 @@ type alias Info =
     }
 
 
-info : TestKind -> Info
-info kind =
+info : Mode -> TestKind -> Info
+info mode kind =
+    case mode of
+        Classic ->
+            classicInfo kind
+
+        Threshold ->
+            thresholdInfo kind
+
+
+classicInfo : TestKind -> Info
+classicInfo kind =
     case kind of
         Pitch ->
             { name = "Pitch"
@@ -130,13 +163,80 @@ info kind =
             }
 
 
-generateAll : Generator (List Test)
-generateAll =
-    sequence (List.map generate allKinds)
+thresholdInfo : TestKind -> Info
+thresholdInfo kind =
+    let
+        base =
+            classicInfo kind
+
+        first =
+            List.take 1 base.instructions
+    in
+    case kind of
+        Pitch ->
+            { base
+                | instructions =
+                    first ++ [ "The first tone is always 500 Hz. The difference starts at 16 Hz and then follows your answers. When unsure, guess." ]
+            }
+
+        Loudness ->
+            { base
+                | instructions =
+                    first ++ [ "The difference starts at 4 dB and then follows your answers. Don't touch your volume control during this test." ]
+            }
+
+        Rhythm ->
+            { base
+                | question = "Was the last click early or late?"
+                , instructions =
+                    [ "You will hear five clicks. The first four keep a steady beat; the last one comes a little early or a little late. Decide which."
+                    , "The shift starts at 80 ms and then follows your answers."
+                    ]
+            }
+
+        Time ->
+            { base
+                | instructions =
+                    first ++ [ "The first tone always lasts 0.8 seconds. The difference starts at 300 ms and then follows your answers." ]
+            }
+
+        Timbre ->
+            { base
+                | question = "Which tone was the odd one out?"
+                , instructions =
+                    [ "You will hear three tones with the same pitch and loudness. Two are identical; the third has a different tone quality, a different color. Pick the odd one out: 1, 2 or 3."
+                    , "The odd tone has a different balance between its 3rd and 4th harmonics. The shift starts at 16 dB and then follows your answers."
+                    ]
+            }
+
+        TonalMemory ->
+            { base
+                | instructions =
+                    first ++ [ "Melodies start at 3 notes and get longer for as long as you keep finding the changed note, up to 9 notes." ]
+            }
 
 
-generate : TestKind -> Generator Test
-generate kind =
+generateAll : Mode -> Generator (List Test)
+generateAll mode =
+    sequence (List.map (generate mode) allKinds)
+
+
+{-| A threshold test only has its practice items up front: the rest are
+generated one at a time, at the level the staircase asks for.
+-}
+generate : Mode -> TestKind -> Generator Test
+generate mode kind =
+    case mode of
+        Classic ->
+            classic kind
+
+        Threshold ->
+            balanced 2 (adaptiveItemWith kind (ladder kind).start)
+                |> Random.map (\practice -> Test kind practice [])
+
+
+classic : TestKind -> Generator Test
+classic kind =
     let
         build practice items =
             Random.map2 (Test kind) practice items
@@ -171,6 +271,174 @@ generate kind =
             build
                 (balanced 2 (tonalItem 0 3))
                 (blocks tonalItem [ ( 3, 10 ), ( 4, 10 ), ( 5, 10 ) ])
+
+
+
+-- THRESHOLD MODE
+
+
+{-| Where each staircase starts, how far it can go and how it steps.
+Differences shrink by ratios; melodies grow a note at a time.
+-}
+ladder : TestKind -> Staircase.Rule
+ladder kind =
+    let
+        shrinking start easiest hardest =
+            { start = start
+            , easiest = easiest
+            , hardest = hardest
+            , coarse = 2
+            , fine = sqrt 2
+            , scale = Shrinking
+            , reversals = 10
+            , discard = 2
+            , maxTrials = 60
+            }
+    in
+    case kind of
+        Pitch ->
+            shrinking 16 64 0.25
+
+        Loudness ->
+            shrinking 4 12 0.1
+
+        Rhythm ->
+            shrinking 0.08 0.2 0.003
+
+        Time ->
+            shrinking 0.3 0.6 0.005
+
+        Timbre ->
+            shrinking 16 32 0.5
+
+        TonalMemory ->
+            { start = 3
+            , easiest = 2
+            , hardest = 9
+            , coarse = 1
+            , fine = 1
+            , scale = Growing
+            , reversals = 6
+            , discard = 2
+            , maxTrials = 30
+            }
+
+
+adaptiveItem : TestKind -> Float -> Generator Item
+adaptiveItem kind level =
+    Random.uniform True [ False ] |> Random.andThen (adaptiveItemWith kind level)
+
+
+adaptiveItemWith : TestKind -> Float -> Bool -> Generator Item
+adaptiveItemWith kind level direction =
+    case kind of
+        Pitch ->
+            pitchItem 0 level direction
+
+        Loudness ->
+            loudnessItem 0 level direction
+
+        Rhythm ->
+            timingItem level direction
+
+        Time ->
+            timeItem 0 level direction
+
+        Timbre ->
+            oddTimbreItem level
+
+        TonalMemory ->
+            tonalItem 0 (round level) direction
+
+
+showLevel : TestKind -> Float -> String
+showLevel kind level =
+    case kind of
+        Pitch ->
+            fmt level ++ " Hz"
+
+        Loudness ->
+            fmt level ++ " dB"
+
+        Rhythm ->
+            fmt (level * 1000) ++ " ms"
+
+        Time ->
+            fmt (level * 1000) ++ " ms"
+
+        Timbre ->
+            fmt level ++ " dB"
+
+        TonalMemory ->
+            fmt level ++ " notes"
+
+
+{-| The same level in the unit a musician would think in, where there is one.
+-}
+levelDetail : TestKind -> Float -> String
+levelDetail kind level =
+    case kind of
+        Pitch ->
+            fmt (1200 * logBase 2 ((500 + level) / 500)) ++ " cents at 500 Hz"
+
+        Rhythm ->
+            fmt (100 * level / pulse) ++ "% of the beat"
+
+        Time ->
+            fmt (100 * level / 0.8) ++ "% of the first tone's length"
+
+        _ ->
+            ""
+
+
+{-| Rough figures from the psychoacoustic literature, for orientation only:
+they were measured in sound booths with calibrated equipment.
+-}
+reference : TestKind -> String
+reference kind =
+    case kind of
+        Pitch ->
+            "For comparison: practiced listeners in a lab get down to roughly 1 Hz at this pitch; a few Hz is common without training."
+
+        Loudness ->
+            "For comparison: roughly 0.5 to 1 dB is the limit for practiced listeners. Below that, answers are mostly guesswork."
+
+        Rhythm ->
+            "For comparison: the best lab figures for a displaced beat are about 2.5% of the beat (Friberg & Sundberg, 1995), around 13 ms at this tempo."
+
+        Time ->
+            "For comparison: differences of roughly 5 to 10% in length are the usual limit, 40 to 80 ms for this tone."
+
+        Timbre ->
+            "There is no standard figure for this one; compare it with your own later attempts."
+
+        TonalMemory ->
+            "This is the melody length at which you find the changed note about 7 times in 10. There is no standard figure; compare it with your own later attempts."
+
+
+{-| How long a threshold run usually takes: about 35 items for a difference
+threshold, about 20 (longer) ones for tonal memory.
+-}
+typicalSeconds : TestKind -> Float
+typicalSeconds kind =
+    case kind of
+        Pitch ->
+            150
+
+        Loudness ->
+            150
+
+        Rhythm ->
+            160
+
+        Time ->
+            170
+
+        Timbre ->
+            190
+
+        TonalMemory ->
+            220
 
 
 
@@ -235,9 +503,32 @@ ms seconds =
     String.fromInt (round (seconds * 1000)) ++ " ms"
 
 
+{-| Two or three significant digits.
+-}
+fmt : Float -> String
+fmt x =
+    let
+        rounded factor =
+            String.fromFloat (toFloat (round (x * factor)) / factor)
+    in
+    if x >= 20 then
+        rounded 1
+
+    else if x >= 2 then
+        rounded 10
+
+    else
+        rounded 100
+
+
 choice : String -> List String -> Choice
 choice =
     Choice
+
+
+numbered : Int -> List Choice
+numbered n =
+    List.range 1 n |> List.map (\i -> choice (String.fromInt i) [ String.fromInt i ])
 
 
 sameRank : Int
@@ -261,8 +552,9 @@ pitchItem rank diff up =
         , correct = pick up 0 1
         , level = num diff ++ " Hz"
         , levelRank = rank
-        , explanation = "The second tone was " ++ pick up "higher" "lower" ++ ": 500 Hz, then " ++ num second ++ " Hz."
+        , explanation = "The second tone was " ++ pick up "higher" "lower" ++ ": 500 Hz, then " ++ fmt second ++ " Hz."
         , answerFrom = 1.2
+        , parts = [ 0, 1.2 ]
         }
 
 
@@ -279,6 +571,7 @@ loudnessItem rank db louder =
         , levelRank = rank
         , explanation = "The second tone was " ++ num db ++ " dB " ++ pick louder "stronger" "weaker" ++ "."
         , answerFrom = 1.2
+        , parts = [ 0, 1.2 ]
         }
 
 
@@ -296,6 +589,7 @@ timeItem rank diff longer =
         , levelRank = rank
         , explanation = "The second tone was " ++ pick longer "longer" "shorter" ++ ": 800 ms, then " ++ ms second ++ "."
         , answerFrom = 1.5
+        , parts = [ 0, 1.5 ]
         }
 
 
@@ -341,6 +635,41 @@ timbreItem rank diff different =
                         ("Different: the balance of the 3rd and 4th harmonics shifted by " ++ num diff ++ " dB.")
                         "Same: the two tones were identical."
                 , answerFrom = 1.4
+                , parts = [ 0, 1.4 ]
+                }
+            )
+
+
+{-| Three tones, two with one spectrum and one with the mirrored balance.
+Picking the odd one out has no "same" answer to hide behind, so a listener's
+caution or eagerness to say "different" doesn't move the threshold.
+-}
+oddTimbreItem : Float -> Generator Item
+oddTimbreItem diff =
+    Random.map2 Tuple.pair (Random.int 0 2) (Random.uniform 1 [ -1 ])
+        |> Random.map
+            (\( odd, sign ) ->
+                let
+                    starts =
+                        [ 0, 1.1, 2.2 ]
+
+                    note i start =
+                        tone start 0.7 180
+                            |> withHarmonics (timbreSpectrum (pick (i == odd) (negate sign) sign * diff / 2))
+                in
+                { notes = List.indexedMap note starts
+                , choices = numbered 3
+                , correct = odd
+                , level = fmt diff ++ " dB"
+                , levelRank = 0
+                , explanation =
+                    "Tone "
+                        ++ String.fromInt (odd + 1)
+                        ++ " was the odd one: the balance of its 3rd and 4th harmonics differed by "
+                        ++ fmt diff
+                        ++ " dB."
+                , answerFrom = 2.2
+                , parts = starts
                 }
             )
 
@@ -451,8 +780,36 @@ rhythmItem rank noteCount different =
                         "Different: two neighboring intervals traded places."
                         "Same: the two patterns were identical."
                 , answerFrom = secondStart
+                , parts = [ 0, secondStart ]
                 }
             )
+
+
+pulse : Float
+pulse =
+    0.5
+
+
+{-| Five clicks on a steady pulse, the last one displaced. Hearing whether a
+beat lands early or late is the timing judgment a player makes all the time,
+and its threshold comes out in milliseconds.
+-}
+timingItem : Float -> Bool -> Generator Item
+timingItem shift late =
+    let
+        last =
+            4 * pulse + pick late shift (negate shift)
+    in
+    Random.constant
+        { notes = List.map click (List.map (\i -> toFloat i * pulse) (List.range 0 3) ++ [ last ])
+        , choices = [ choice "Early" [ "e", "ArrowLeft" ], choice "Late" [ "l", "ArrowRight" ] ]
+        , correct = pick late 1 0
+        , level = fmt (shift * 1000) ++ " ms"
+        , levelRank = 0
+        , explanation = "The last click came " ++ fmt (shift * 1000) ++ " ms " ++ pick late "late" "early" ++ "."
+        , answerFrom = last
+        , parts = []
+        }
 
 
 
@@ -481,7 +838,7 @@ degreeFreq degree =
 
 melodyStep : Int -> Generator Int
 melodyStep prev =
-    Random.int (-4) 4
+    Random.int -4 4
         |> Random.andThen
             (\s ->
                 let
@@ -523,7 +880,7 @@ alterMelody mel =
         arr =
             Array.fromList mel
     in
-    Random.map2 Tuple.pair (Random.int 0 (Array.length arr - 1)) (Random.uniform (-2) [ -1, 1, 2 ])
+    Random.map2 Tuple.pair (Random.int 0 (Array.length arr - 1)) (Random.uniform -2 [ -1, 1, 2 ])
         |> Random.andThen
             (\( k, s ) ->
                 let
@@ -574,11 +931,12 @@ tonalItem rank n _ =
                         toFloat n * 0.6 + 1.0
                 in
                 { notes = melodyNotes 0 mel ++ melodyNotes secondStart changed
-                , choices = List.range 1 n |> List.map (\i -> choice (String.fromInt i) [ String.fromInt i ])
+                , choices = numbered n
                 , correct = k
                 , level = String.fromInt n ++ " notes"
                 , levelRank = rank
                 , explanation = "Note " ++ String.fromInt (k + 1) ++ " changed: it went " ++ went ++ "."
                 , answerFrom = secondStart
+                , parts = [ 0, secondStart ]
                 }
             )
